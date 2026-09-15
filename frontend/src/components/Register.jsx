@@ -1,582 +1,414 @@
-import React, {
-  useEffect,
-  useState,
-} from "react";
-
-import {
-  useDispatch,
-  useSelector,
-} from "react-redux";
-
-import {
-  Link,
-  useNavigate,
-} from "react-router-dom";
-
-import {
-  register,
-  reset,
-} from "../store/slices/authSlice";
-
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import "./Register.css";
 
 const Register = () => {
-
-  const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const {
-    isLoading,
-    isError,
-    isSuccess,
-    message,
-  } = useSelector(
-    (state) => state.auth || {}
-  );
-
-
-  /* =========================================================
-     FORM DATA
-  ========================================================= */
-
   const [formData, setFormData] = useState({
-
     fullName: "",
-
     email: "",
-
     password: "",
-
-    // Only Patient and Doctor are available
     role: "PATIENT",
-
-    // Patient fields
-    bloodGroup: "",
-
-    emergencyContact: "",
-
-    // Doctor fields
-    specialization: "",
-
-    experience: "",
-
-    consultationFee: "",
   });
 
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  /* =========================================================
-     SUCCESS / ERROR
-  ========================================================= */
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-  useEffect(() => {
-
-    if (isError) {
-
-      alert(
-        message ||
-        "Registration failed"
-      );
-
-      dispatch(reset());
-
-      return;
-    }
-
-
-    if (isSuccess) {
-
-      alert(
-        "Registration successful! Please login."
-      );
-
-      dispatch(reset());
-
-      navigate("/login");
-    }
-
-  }, [
-    isError,
-    isSuccess,
-    message,
-    navigate,
-    dispatch,
-  ]);
-
-
-  /* =========================================================
-     HANDLE INPUT
-  ========================================================= */
-
-  const handleChange = (event) => {
-
-    const {
-      name,
-      value,
-    } = event.target;
-
-
-    setFormData((previousData) => ({
-      ...previousData,
+    setFormData((prev) => ({
+      ...prev,
       [name]: value,
     }));
+
+    setError("");
+    setSuccess("");
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  /* =========================================================
-     HANDLE SUBMIT
-  ========================================================= */
+    setError("");
+    setSuccess("");
 
-  const handleSubmit = (event) => {
-
-    event.preventDefault();
-
-
-    /* -------------------------------------------------------
-       BASIC VALIDATION
-    ------------------------------------------------------- */
-
-    if (!formData.role) {
-
-      alert("Please select an account role.");
-
+    if (!formData.fullName.trim()) {
+      setError("Please enter your full name.");
       return;
     }
 
-
-    /* -------------------------------------------------------
-       COMMON DATA
-    ------------------------------------------------------- */
-
-    const dataToSend = {
-
-      fullName:
-        formData.fullName,
-
-      email:
-        formData.email,
-
-      password:
-        formData.password,
-
-      role:
-        formData.role,
-    };
-
-
-    /* =======================================================
-       PATIENT DATA
-    ======================================================= */
-
-    if (formData.role === "PATIENT") {
-
-      dataToSend.bloodGroup =
-        formData.bloodGroup;
-
-      dataToSend.emergencyContact =
-        formData.emergencyContact;
+    if (!formData.email.trim()) {
+      setError("Please enter your email address.");
+      return;
     }
 
-
-    /* =======================================================
-       DOCTOR DATA
-    ======================================================= */
-
-    if (formData.role === "DOCTOR") {
-
-      dataToSend.specialization =
-        formData.specialization;
-
-      dataToSend.experience =
-        formData.experience;
-
-      dataToSend.consultationFee =
-        formData.consultationFee;
+    if (!formData.password) {
+      setError("Please create a password.");
+      return;
     }
 
+    if (formData.password.length < 6) {
+      setError("Password must contain at least 6 characters.");
+      return;
+    }
 
-    console.log(
-      "CARELINK REGISTRATION DATA:",
-      dataToSend
-    );
+    setLoading(true);
 
+    try {
+      /*
+       * Register API
+       *
+       * Change this URL only if your backend uses a different
+       * registration endpoint.
+       */
+      const response = await fetch(
+        "http://localhost:8080/api/auth/register",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            name: formData.fullName,
+            fullName: formData.fullName,
+            email: formData.email,
+            password: formData.password,
+            role: formData.role,
+          }),
+        }
+      );
 
-    /* -------------------------------------------------------
-       SEND TO BACKEND
-    ------------------------------------------------------- */
+      const data = await response.json().catch(() => ({}));
 
-    dispatch(
-      register(dataToSend)
-    );
+      if (!response.ok) {
+        throw new Error(
+          data.message ||
+            data.error ||
+            "Registration failed. Please try again."
+        );
+      }
+
+      setSuccess("Account created successfully!");
+
+      setTimeout(() => {
+        navigate("/login");
+      }, 1200);
+    } catch (err) {
+      setError(
+        err.message ||
+          "Unable to create your account. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-
-  /* =========================================================
-     UI
-  ========================================================= */
-
   return (
+    <div className="register-page">
 
-    <div className="auth-page">
+      {/* LEFT SIDE */}
+      <section className="register-left">
 
-      <div className="auth-card">
+        <div className="register-brand">
+          <div className="register-logo">
+            <span>+</span>
+          </div>
+
+          <div>
+            <h1>CareLink</h1>
+            <p>HEALTHCARE MANAGEMENT</p>
+          </div>
+        </div>
+
+        <div className="register-left-content">
+          <span className="register-eyebrow">
+            CARELINK HEALTHCARE
+          </span>
+
+          <h2>
+            Your Health.
+            <br />
+            Our Priority.
+          </h2>
+
+          <p className="register-description">
+            Create your CareLink account and take control of
+            your healthcare journey.
+          </p>
+
+          <div className="register-features">
+
+            <div className="register-feature">
+              <div className="feature-icon">✓</div>
+              <div>
+                <strong>Easy Appointment Booking</strong>
+                <span>
+                  Find doctors and book appointments easily.
+                </span>
+              </div>
+            </div>
+
+            <div className="register-feature">
+              <div className="feature-icon">✓</div>
+              <div>
+                <strong>Secure Health Records</strong>
+                <span>
+                  Keep your healthcare information organized.
+                </span>
+              </div>
+            </div>
+
+            <div className="register-feature">
+              <div className="feature-icon">✓</div>
+              <div>
+                <strong>Stay Connected</strong>
+                <span>
+                  Stay connected with your healthcare team.
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <div className="register-footer">
+          © 2026 CareLink Healthcare Management System
+        </div>
+
+      </section>
 
 
-        {/* =================================================
-            HEADER
-        ================================================= */}
+      {/* RIGHT SIDE */}
+      <section className="register-right">
 
-        <h2>
-          Register
-        </h2>
+        <div className="register-card">
 
+          <div className="register-card-logo">
+            <div className="small-logo">
+              <span>+</span>
+            </div>
 
-        <p className="auth-subtitle">
-          Create your CareLink account.
-        </p>
+            <span>CareLink</span>
+          </div>
 
+          <div className="register-header">
 
-        {/* =================================================
-            FORM
-        ================================================= */}
+            <span className="register-welcome">
+              JOIN CARELINK
+            </span>
 
-        <form
-          onSubmit={handleSubmit}
-        >
+            <h2>Create your account</h2>
 
-
-          {/* ===============================================
-              FULL NAME
-          =============================================== */}
-
-          <div className="form-group">
-
-            <label htmlFor="fullName">
-              Full Name *
-            </label>
-
-
-            <input
-              id="fullName"
-              name="fullName"
-              type="text"
-              placeholder="Enter full name"
-              value={formData.fullName}
-              onChange={handleChange}
-              required
-            />
+            <p>
+              Register to manage your healthcare journey securely.
+            </p>
 
           </div>
 
 
-          {/* ===============================================
-              EMAIL
-          =============================================== */}
+          {error && (
+            <div className="register-message register-error">
+              {error}
+            </div>
+          )}
 
-          <div className="form-group">
-
-            <label htmlFor="email">
-              Email *
-            </label>
-
-
-            <input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="Enter your email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
-
-          </div>
+          {success && (
+            <div className="register-message register-success">
+              {success}
+            </div>
+          )}
 
 
-          {/* ===============================================
-              PASSWORD
-          =============================================== */}
+          <form
+            className="register-form"
+            onSubmit={handleSubmit}
+          >
 
-          <div className="form-group">
+            {/* FULL NAME */}
+            <div className="register-field">
 
-            <label htmlFor="password">
-              Password *
-            </label>
+              <label htmlFor="fullName">
+                Full Name
+                <span>*</span>
+              </label>
 
+              <div className="input-wrapper">
 
-            <input
-              id="password"
-              name="password"
-              type="password"
-              placeholder="Enter password"
-              value={formData.password}
-              onChange={handleChange}
-              required
-            />
+                <span className="input-icon">
+                  👤
+                </span>
 
-          </div>
+                <input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  value={formData.fullName}
+                  onChange={handleChange}
+                  placeholder="Enter your full name"
+                  autoComplete="name"
+                />
 
+              </div>
 
-          {/* ===============================================
-              ACCOUNT ROLE
-          =============================================== */}
-
-          <div className="form-group">
-
-            <label htmlFor="role">
-              Account Role *
-            </label>
-
-
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              required
-            >
-
-              <option value="PATIENT">
-                Patient
-              </option>
+            </div>
 
 
-              <option value="DOCTOR">
-                Doctor
-              </option>
+            {/* EMAIL */}
+            <div className="register-field">
 
-            </select>
+              <label htmlFor="email">
+                Email Address
+                <span>*</span>
+              </label>
 
-          </div>
+              <div className="input-wrapper">
+
+                <span className="input-icon">
+                  ✉
+                </span>
+
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder="Enter your email"
+                  autoComplete="email"
+                />
+
+              </div>
+
+            </div>
 
 
-          {/* =================================================
-              PATIENT FIELDS
-          ================================================= */}
+            {/* PASSWORD */}
+            <div className="register-field">
 
-          {formData.role === "PATIENT" && (
+              <label htmlFor="password">
+                Password
+                <span>*</span>
+              </label>
 
-            <>
+              <div className="input-wrapper">
 
-              {/* Blood Group */}
+                <span className="input-icon">
+                  🔒
+                </span>
 
-              <div className="form-group">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="Create a password"
+                  autoComplete="new-password"
+                />
 
-                <label htmlFor="bloodGroup">
-                  Blood Group *
-                </label>
+              </div>
 
+              <small className="password-hint">
+                Use at least 6 characters.
+              </small>
+
+            </div>
+
+
+            {/* ROLE */}
+            <div className="register-field">
+
+              <label htmlFor="role">
+                Register As
+              </label>
+
+              <div className="input-wrapper">
+
+                <span className="input-icon">
+                  🩺
+                </span>
 
                 <select
-                  id="bloodGroup"
-                  name="bloodGroup"
-                  value={formData.bloodGroup}
+                  id="role"
+                  name="role"
+                  value={formData.role}
                   onChange={handleChange}
-                  required
                 >
-
-                  <option value="">
-                    -- Select Blood Group --
+                  <option value="PATIENT">
+                    Patient
                   </option>
 
-
-                  <option value="A+">
-                    A+
+                  <option value="DOCTOR">
+                    Doctor
                   </option>
-
-
-                  <option value="A-">
-                    A-
-                  </option>
-
-
-                  <option value="B+">
-                    B+
-                  </option>
-
-
-                  <option value="B-">
-                    B-
-                  </option>
-
-
-                  <option value="AB+">
-                    AB+
-                  </option>
-
-
-                  <option value="AB-">
-                    AB-
-                  </option>
-
-
-                  <option value="O+">
-                    O+
-                  </option>
-
-
-                  <option value="O-">
-                    O-
-                  </option>
-
                 </select>
 
               </div>
 
-
-              {/* Emergency Contact */}
-
-              <div className="form-group">
-
-                <label htmlFor="emergencyContact">
-                  Emergency Contact *
-                </label>
+            </div>
 
 
-                <input
-                  id="emergencyContact"
-                  name="emergencyContact"
-                  type="tel"
-                  placeholder="Enter contact number"
-                  value={
-                    formData.emergencyContact
-                  }
-                  onChange={handleChange}
-                  required
-                />
+            {/* BUTTON */}
+            <button
+              type="submit"
+              className="register-button"
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <span className="button-spinner"></span>
+                  Creating Account...
+                </>
+              ) : (
+                <>
+                  Create Account
+                  <span>→</span>
+                </>
+              )}
+            </button>
 
-              </div>
-
-            </>
-
-          )}
-
-
-          {/* =================================================
-              DOCTOR FIELDS
-          ================================================= */}
-
-          {formData.role === "DOCTOR" && (
-
-            <>
+          </form>
 
 
-              {/* Specialization */}
+          {/* LOGIN */}
+          <div className="register-login">
 
-              <div className="form-group">
+            <span>
+              Already have an account?
+            </span>
 
-                <label htmlFor="specialization">
-                  Specialization *
-                </label>
+            <Link to="/login">
+              Sign in
+            </Link>
 
-
-                <input
-                  id="specialization"
-                  name="specialization"
-                  type="text"
-                  placeholder="e.g. Cardiology"
-                  value={
-                    formData.specialization
-                  }
-                  onChange={handleChange}
-                  required
-                />
-
-              </div>
+          </div>
 
 
-              {/* Experience */}
+          {/* SECURITY */}
+          <div className="register-security">
 
-              <div className="form-group">
+            <div className="security-icon">
+              🔒
+            </div>
 
-                <label htmlFor="experience">
-                  Experience (Years) *
-                </label>
+            <div>
+              <strong>Secure & Private</strong>
 
+              <span>
+                Your healthcare information is protected.
+              </span>
+            </div>
 
-                <input
-                  id="experience"
-                  name="experience"
-                  type="number"
-                  min="0"
-                  placeholder="Enter years of experience"
-                  value={
-                    formData.experience
-                  }
-                  onChange={handleChange}
-                  required
-                />
-
-              </div>
-
-
-              {/* Consultation Fee */}
-
-              <div className="form-group">
-
-                <label htmlFor="consultationFee">
-                  Consultation Fee *
-                </label>
-
-
-                <input
-                  id="consultationFee"
-                  name="consultationFee"
-                  type="number"
-                  min="0"
-                  placeholder="Enter consultation fee"
-                  value={
-                    formData.consultationFee
-                  }
-                  onChange={handleChange}
-                  required
-                />
-
-              </div>
-
-            </>
-
-          )}
-
-
-          {/* =================================================
-              REGISTER BUTTON
-          ================================================= */}
-
-          <button
-            type="submit"
-            className="submit-btn"
-            disabled={isLoading}
-          >
-
-            {isLoading
-              ? "Registering..."
-              : "Register"}
-
-          </button>
-
-
-        </form>
-
-
-        {/* =================================================
-            LOGIN LINK
-        ================================================= */}
-
-        <div className="auth-footer">
-
-          Already have an account?{" "}
-
-          <Link to="/login">
-            Login
-          </Link>
+          </div>
 
         </div>
 
-
-      </div>
+      </section>
 
     </div>
   );
 };
-
 
 export default Register;
