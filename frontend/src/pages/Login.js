@@ -1,26 +1,22 @@
 import React, { useEffect, useState } from "react";
-import {
-  Link,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { login, reset } from "../store/slices/authSlice";
 
-import "./Login.css";
-
 const Login = () => {
-  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const location = useLocation();
+  const dispatch = useDispatch();
 
-  const { user, isLoading, isError, isSuccess, message } =
-    useSelector((state) => state.auth || {});
+  const { user, isLoading, isError, error } = useSelector(
+    (state) => state.auth || {}
+  );
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+
+  /* ================================
+     RESET AUTH STATE
+  ================================= */
 
   useEffect(() => {
     dispatch(reset());
@@ -30,269 +26,298 @@ const Login = () => {
     };
   }, [dispatch]);
 
+  /* ================================
+     REDIRECT AFTER LOGIN
+  ================================= */
+
   useEffect(() => {
-    if (!user) return;
-
-    const role = String(
-      user.role ||
-      user.userRole ||
-      user.roleName ||
-      user.authority ||
-      ""
-    )
-      .replace(/^ROLE_/i, "")
-      .toUpperCase();
-
-    if (role === "DOCTOR") {
-      navigate("/doctor-dashboard", { replace: true });
-    } else if (
-      role === "ADMIN" ||
-      role === "CLINIC_ADMIN"
-    ) {
-      navigate("/admin-dashboard", { replace: true });
-    } else {
-      navigate("/patient-dashboard", { replace: true });
+    if (user) {
+      navigate("/");
     }
   }, [user, navigate]);
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  /* ================================
+     SUBMIT LOGIN
+  ================================= */
 
-    if (!email.trim() || !password) {
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!email.trim()) {
+      alert("Please enter your email.");
       return;
     }
 
-    dispatch(
-      login({
-        email: email.trim(),
-        password,
-      })
-    );
+    if (!password) {
+      alert("Please enter your password.");
+      return;
+    }
+
+    try {
+      await dispatch(
+        login({
+          email: email.trim(),
+          password,
+        })
+      ).unwrap();
+    } catch (err) {
+      console.error("Login failed:", err);
+    }
   };
 
   return (
     <div className="login-page">
 
-      <div className="login-shell">
+      {/* LEFT SIDE */}
+      <div className="login-left">
 
-        <section className="login-info-panel">
+        <div className="login-brand">
+          <div className="login-brand-icon">+</div>
+          <span>CareLink</span>
+        </div>
 
-          <div className="login-brand">
-            <div className="login-brand-icon">+</div>
-            <span>CareLink</span>
-          </div>
+        <div className="login-left-content">
 
-          <div className="login-info-content">
+          <span className="login-eyebrow">
+            HEALTHCARE MANAGEMENT
+          </span>
 
-            <span className="login-eyebrow">
-              HEALTHCARE MADE SIMPLE
-            </span>
+          <h1>
+            Your Health.
+            <br />
+            <span>Our Priority.</span>
+          </h1>
 
-            <h1>
-              Your health.
-              <br />
-              <span>Our care.</span>
-            </h1>
+          <p>
+            Connect with doctors, manage appointments,
+            and take control of your healthcare journey
+            with CareLink.
+          </p>
 
-            <p>
-              Manage appointments, connect with doctors,
-              and keep your healthcare journey organized
-              in one secure place.
-            </p>
+          <div className="login-features">
 
-            <div className="login-feature-list">
-
-              <div className="login-feature">
-                <div className="feature-icon">✓</div>
-                <div>
-                  <strong>Easy appointments</strong>
-                  <span>
-                    Find doctors and book suitable time slots.
-                  </span>
-                </div>
+            <div className="login-feature">
+              <div className="feature-icon">✓</div>
+              <div>
+                <strong>Easy Appointment Booking</strong>
+                <span>
+                  Find doctors and book appointments easily.
+                </span>
               </div>
-
-              <div className="login-feature">
-                <div className="feature-icon">✓</div>
-                <div>
-                  <strong>Secure healthcare</strong>
-                  <span>
-                    Your healthcare information stays protected.
-                  </span>
-                </div>
-              </div>
-
-              <div className="login-feature">
-                <div className="feature-icon">✓</div>
-                <div>
-                  <strong>Connected care</strong>
-                  <span>
-                    Stay connected with your healthcare team.
-                  </span>
-                </div>
-              </div>
-
             </div>
+
+            <div className="login-feature">
+              <div className="feature-icon">✓</div>
+              <div>
+                <strong>Secure Health Records</strong>
+                <span>
+                  Keep your healthcare information organized.
+                </span>
+              </div>
+            </div>
+
+            <div className="login-feature">
+              <div className="feature-icon">✓</div>
+              <div>
+                <strong>Stay Connected</strong>
+                <span>
+                  Stay connected with your healthcare team.
+                </span>
+              </div>
+            </div>
+
           </div>
 
-          <div className="login-info-footer">
-            © {new Date().getFullYear()} CareLink
-          </div>
+        </div>
 
-        </section>
+        <div className="login-left-footer">
+          © 2026 CareLink Healthcare Management System
+        </div>
 
-        <section className="login-form-panel">
+      </div>
 
-          <div className="login-form-wrapper">
+      {/* RIGHT SIDE */}
+      <div className="login-right">
 
-            <div className="mobile-login-brand">
+        <div className="login-card">
+
+          <div className="login-card-header">
+
+            <div className="login-mobile-logo">
               <div className="login-brand-icon">+</div>
               <span>CareLink</span>
             </div>
 
-            <div className="login-form-heading">
+            <h2>Welcome Back</h2>
 
-              <span className="form-eyebrow">
-                WELCOME BACK
+            <p>
+              Sign in to continue to your healthcare portal.
+            </p>
+
+          </div>
+
+          {/* ERROR */}
+          {isError && (
+            <div className="login-error">
+              <strong>Login failed</strong>
+              <span>
+                {typeof error === "string"
+                  ? error
+                  : "Invalid email or password. Please try again."}
               </span>
-
-              <h2>Sign in to CareLink</h2>
-
-              <p>
-                Enter your details to access your healthcare portal.
-              </p>
-
             </div>
+          )}
 
-            {isError && message && (
-              <div className="login-error">
-                <strong>Login failed</strong>
-                <span>{message}</span>
-              </div>
-            )}
+          <form
+            className="login-form"
+            onSubmit={handleSubmit}
+          >
 
-            {isSuccess && (
-              <div className="login-success">
-                Login successful. Redirecting...
-              </div>
-            )}
+            {/* EMAIL */}
+            <div className="login-form-group">
 
-            <form
-              className="login-form"
-              onSubmit={handleSubmit}
-            >
+              <label htmlFor="login-email">
+                Email Address
+              </label>
 
-              <div className="form-group">
+              <div className="login-input-wrapper">
 
-                <label htmlFor="email">
-                  Email address
-                </label>
+                <span className="login-input-icon">
+                  @
+                </span>
 
                 <input
-                  id="email"
+                  id="login-email"
                   type="email"
                   placeholder="Enter your email"
                   value={email}
-                  onChange={(event) =>
-                    setEmail(event.target.value)
+                  onChange={(e) =>
+                    setEmail(e.target.value)
                   }
                   autoComplete="email"
-                  required
+                  disabled={isLoading}
                 />
 
               </div>
 
-              <div className="form-group">
+            </div>
 
-                <div className="password-label-row">
-                  <label htmlFor="password">
-                    Password
-                  </label>
+            {/* PASSWORD */}
+            <div className="login-form-group">
 
-                  <button
-                    type="button"
-                    className="forgot-button"
-                    onClick={() =>
-                      alert(
-                        "Please contact your administrator to reset your password."
-                      )
-                    }
-                  >
-                    Forgot password?
-                  </button>
-                </div>
+              <div className="login-label-row">
 
-                <div className="password-input-wrapper">
+                <label htmlFor="login-password">
+                  Password
+                </label>
 
-                  <input
-                    id="password"
-                    type={
-                      showPassword
-                        ? "text"
-                        : "password"
-                    }
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(event) =>
-                      setPassword(event.target.value)
-                    }
-                    autoComplete="current-password"
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() =>
-                      setShowPassword((value) => !value)
-                    }
-                    aria-label={
-                      showPassword
-                        ? "Hide password"
-                        : "Show password"
-                    }
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-
-                </div>
+                <button
+                  type="button"
+                  className="forgot-password"
+                  onClick={() =>
+                    alert(
+                      "Please contact the administrator to reset your password."
+                    )
+                  }
+                >
+                  Forgot Password?
+                </button>
 
               </div>
 
-              <button
-                type="submit"
-                className="login-submit"
-                disabled={isLoading}
-              >
-                {isLoading
-                  ? "Signing in..."
-                  : "Sign In"}
-              </button>
+              <div className="login-input-wrapper">
 
-            </form>
+                <span className="login-input-icon">
+                  •
+                </span>
 
-            <div className="login-register">
+                <input
+                  id="login-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) =>
+                    setPassword(e.target.value)
+                  }
+                  autoComplete="current-password"
+                  disabled={isLoading}
+                />
 
-              <span>
-                Don't have an account?
-              </span>
-
-              <Link to="/register">
-                Create an account
-              </Link>
+              </div>
 
             </div>
 
-            <div className="login-security">
-              <span>🔒</span>
+            {/* REMEMBER */}
+            <div className="login-options">
+
+              <label className="remember-me">
+
+                <input
+                  type="checkbox"
+                  id="remember-me"
+                />
+
+                <span>
+                  Remember me
+                </span>
+
+              </label>
+
+            </div>
+
+            {/* SUBMIT */}
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <span className="login-spinner" />
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  Sign In
+                  <span className="login-arrow">
+                    →
+                  </span>
+                </>
+              )}
+            </button>
+
+          </form>
+
+          {/* REGISTER */}
+          <div className="login-register">
+
+            <span>
+              Don't have an account?
+            </span>
+
+            <Link to="/register">
+              Create an account
+            </Link>
+
+          </div>
+
+          {/* DEMO INFORMATION */}
+          <div className="login-security">
+
+            <div className="security-icon">
+              🔒
+            </div>
+
+            <div>
+              <strong>Secure &amp; Private</strong>
               <span>
-                Secure & protected healthcare portal
+                Your healthcare information is protected.
               </span>
             </div>
 
           </div>
 
-        </section>
+        </div>
 
       </div>
 
