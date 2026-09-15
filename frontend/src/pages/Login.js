@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { login, reset } from "../store/slices/authSlice";
+import "./Login.css";
 
 const Login = () => {
   const navigate = useNavigate();
