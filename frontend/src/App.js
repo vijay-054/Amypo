@@ -10,7 +10,7 @@ import { useSelector } from "react-redux";
 import "./App.css";
 
 import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Register from "./components/Register.jsx";
 
 import Dashboard from "./pages/Dashboard";
 import DoctorDashboard from "./pages/DoctorDashboard";
