@@ -1,0 +1,658 @@
+/* =========================================================
+   CARELINK PATIENT DASHBOARD
+========================================================= */
+
+.patient-dashboard {
+  min-height: 100vh;
+  background: #f5f9fc;
+  color: #12304a;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+}
+
+/* =========================================================
+   MAIN LAYOUT
+========================================================= */
+
+.patient-dashboard-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.patient-sidebar {
+  width: 220px;
+  min-width: 220px;
+  background: #ffffff;
+  border-right: 1px solid #e1eaf0;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+}
+
+.patient-main {
+  margin-left: 220px;
+  width: calc(100% - 220px);
+  min-height: 100vh;
+}
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.patient-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 20px;
+  font-size: 21px;
+  font-weight: 800;
+  color: #12304a;
+}
+
+.patient-logo-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #078bc7;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.patient-nav {
+  padding: 8px 10px;
+}
+
+.patient-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 5px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #456176;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.patient-nav-item:hover {
+  background: #edf8fc;
+  color: #078bc7;
+}
+
+.patient-nav-item.active {
+  background: #e4f5fb;
+  color: #078bc7;
+  font-weight: 600;
+}
+
+.patient-sidebar-bottom {
+  margin-top: auto;
+  padding: 15px 10px 20px;
+}
+
+.logout-button {
+  color: #e54848;
+}
+
+.logout-button:hover {
+  background: #fff0f0;
+  color: #dc2626;
+}
+
+/* =========================================================
+   TOP BAR
+========================================================= */
+
+.patient-topbar {
+  height: 64px;
+  background: white;
+  border-bottom: 1px solid #e3ebf0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 30px;
+}
+
+.patient-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.patient-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #e0f4fc;
+  color: #078bc7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.patient-user-name {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.patient-user-role {
+  font-size: 10px;
+  color: #8a9baa;
+}
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.patient-content {
+  max-width: 1100px;
+  margin: auto;
+  padding: 35px 30px 60px;
+}
+
+.patient-welcome h1 {
+  margin: 0;
+  font-size: 25px;
+  color: #102f49;
+}
+
+.patient-welcome p {
+  margin-top: 7px;
+  color: #7890a2;
+  font-size: 12px;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.patient-hero {
+  margin-top: 22px;
+  min-height: 170px;
+  border-radius: 18px;
+  padding: 32px;
+  background: linear-gradient(
+    100deg,
+    #e7f8fc,
+    #f0fbfd
+  );
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.patient-hero h2 {
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.15;
+  color: #103e5e;
+}
+
+.patient-hero p {
+  color: #628197;
+  font-size: 12px;
+  margin: 10px 0 20px;
+}
+
+.primary-button {
+  border: none;
+  background: #078bc7;
+  color: white;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primary-button:hover {
+  background: #0679ac;
+  transform: translateY(-1px);
+}
+
+.hero-decoration {
+  font-size: 80px;
+  opacity: 0.75;
+}
+
+/* =========================================================
+   STAT CARDS
+========================================================= */
+
+.patient-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.patient-stat-card {
+  background: #ffffff;
+  border: 1px solid #e2ebf0;
+  border-radius: 12px;
+  padding: 17px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.patient-stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #eaf7fc;
+  color: #078bc7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.patient-stat-title {
+  font-size: 10px;
+  color: #8296a6;
+}
+
+.patient-stat-number {
+  font-size: 22px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.patient-stat-subtitle {
+  font-size: 9px;
+  color: #9aaab7;
+}
+
+/* =========================================================
+   GRID
+========================================================= */
+
+.patient-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.patient-card {
+  background: white;
+  border: 1px solid #e2ebf0;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.patient-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.patient-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #173a54;
+}
+
+/* =========================================================
+   APPOINTMENT
+========================================================= */
+
+.next-appointment {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.doctor-icon {
+  width: 55px;
+  height: 55px;
+  border-radius: 12px;
+  background: #e6f7fc;
+  color: #078bc7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.appointment-info h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.appointment-info p {
+  margin: 4px 0;
+  font-size: 11px;
+  color: #078bc7;
+}
+
+.appointment-details {
+  font-size: 10px;
+  color: #8497a5;
+  line-height: 1.7;
+}
+
+.appointment-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.secondary-button {
+  border: 1px solid #d9e5eb;
+  background: white;
+  color: #456176;
+  padding: 8px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.secondary-button:hover {
+  border-color: #078bc7;
+  color: #078bc7;
+}
+
+/* =========================================================
+   QUICK ACTIONS
+========================================================= */
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.quick-action {
+  border: none;
+  border-radius: 9px;
+  padding: 17px 10px;
+  cursor: pointer;
+  background: #edf8fc;
+  color: #078bc7;
+  font-size: 10px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.quick-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 100, 150, 0.1);
+}
+
+/* =========================================================
+   DOCTORS
+========================================================= */
+
+.doctors-section {
+  margin-top: 18px;
+}
+
+.doctors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.doctor-card {
+  border: 1px solid #e3ebef;
+  border-radius: 10px;
+  padding: 18px;
+  text-align: center;
+}
+
+.doctor-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #e8f6fb;
+  color: #078bc7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.doctor-card h4 {
+  margin: 10px 0 4px;
+  font-size: 11px;
+}
+
+.doctor-speciality {
+  color: #8094a4;
+  font-size: 9px;
+}
+
+.book-button {
+  margin-top: 10px;
+  border: none;
+  background: #e9f7fc;
+  color: #078bc7;
+  padding: 7px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.book-button:hover {
+  background: #078bc7;
+  color: white;
+}
+
+/* =========================================================
+   ACTIVITY
+========================================================= */
+
+.activity-section {
+  margin-top: 18px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf1f3;
+}
+
+.activity-item:last-child {
+  border-bottom: none;
+}
+
+.activity-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #edf8fc;
+  color: #078bc7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activity-text {
+  font-size: 10px;
+}
+
+.activity-time {
+  color: #9aaab7;
+  font-size: 9px;
+  margin-top: 3px;
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.patient-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 35, 50, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.patient-modal {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.patient-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.patient-modal-header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.modal-close {
+  border: none;
+  background: #f3f6f8;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: #ffecec;
+  color: #e54848;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d9e4ea;
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 12px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #078bc7;
+  box-shadow: 0 0 0 3px rgba(7, 139, 199, 0.08);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1000px) {
+  .patient-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .patient-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 750px) {
+  .patient-sidebar {
+    width: 70px;
+    min-width: 70px;
+  }
+
+  .patient-main {
+    margin-left: 70px;
+    width: calc(100% - 70px);
+  }
+
+  .patient-logo {
+    justify-content: center;
+    padding: 18px 10px;
+  }
+
+  .patient-logo span {
+    display: none;
+  }
+
+  .patient-nav-item {
+    justify-content: center;
+    padding: 12px 5px;
+  }
+
+  .patient-nav-item span {
+    display: none;
+  }
+
+  .patient-sidebar-bottom .patient-nav-item span {
+    display: none;
+  }
+
+  .patient-content {
+    padding: 25px 15px;
+  }
+
+  .patient-hero {
+    padding: 22px;
+  }
+
+  .doctors-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 500px) {
+  .patient-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .patient-hero h2 {
+    font-size: 21px;
+  }
+
+  .patient-topbar {
+    padding: 0 15px;
+  }
+
+  .patient-welcome h1 {
+    font-size: 20px;
+  }
+}
