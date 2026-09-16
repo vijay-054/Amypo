@@ -24,9 +24,7 @@ import {
   CheckCircle2,
   Upload,
   ChevronRight,
-  Phone,
-  Mail,
-  ShieldCheck,
+  
 } from "lucide-react";
 
 import { logout } from "../../store/slices/authSlice";
