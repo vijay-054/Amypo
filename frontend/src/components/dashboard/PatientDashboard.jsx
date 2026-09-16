@@ -1,7 +1,10 @@
+import React, { useState, useMemo } from "react";
+
 import {
   LayoutDashboard,
   Stethoscope,
-  Calendar,
+  CalendarDays,
+  CalendarPlus,
   FileText,
   Pill,
   MessageCircle,
@@ -10,7 +13,21 @@ import {
   LogOut,
   Bell,
   Search,
+  HeartPulse,
+  ChevronRight,
+  Clock,
+  MapPin,
+  Video,
+  Download,
+  Send,
+  ShieldCheck,
+  X,
+  Plus,
 } from "lucide-react";
+
+import { useNavigate } from "react-router-dom";
+
+import "./PatientDashboard.css";
 
 import "./Dashboard.css";
 
