@@ -29,7 +29,6 @@ import { useNavigate } from "react-router-dom";
 
 import "./PatientDashboard.css";
 
-import "./Dashboard.css";
 
 const doctorsData = [
   {
