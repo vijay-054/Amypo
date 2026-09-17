@@ -1,9 +1,22 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
+import {
+  Mail,
+  Lock,
+  ArrowRight,
+  ShieldCheck,
+  Calendar,
+  FileText,
+  HeartPulse,
+  Eye,
+  EyeOff,
+  Sparkles,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 
 import { login } from "../store/slices/authSlice";
-
 import "./Login.css";
 
 const Login = () => {
@@ -17,6 +30,7 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,286 +80,208 @@ const Login = () => {
   };
 
   return (
-    <div className="login-page">
-      <div className="login-container">
+    <div className="glass-login-page">
+      {/* Floating Ambient Light Orbs */}
+      <div className="ambient-background">
+        <div className="ambient-orb ambient-orb-1" />
+        <div className="ambient-orb ambient-orb-2" />
+        <div className="ambient-orb ambient-orb-3" />
+      </div>
 
-        {/* =================================================
-            LEFT SIDE
-        ================================================= */}
-
-        <section className="login-left">
-
-          <div>
+      <div className="login-card-container">
+        {/* LEFT SIDE: SHOWCASE */}
+        <section className="login-showcase-panel">
+          <div className="showcase-top">
             <div className="login-brand">
-              <div className="login-brand-icon">
-                +
+              <div className="brand-icon-pod">
+                <HeartPulse size={24} />
               </div>
-
-              <div className="login-brand-name">
-                CareLink
+              <div>
+                <span className="brand-title">CareLink</span>
+                <span className="brand-badge">Healthcare 3.0</span>
               </div>
             </div>
 
-            <div className="login-brand-subtitle">
-              HEALTHCARE MANAGEMENT
-            </div>
-
-            <div className="login-left-content">
-
+            <div className="showcase-hero">
+              <div className="hero-tag">
+                <Sparkles size={14} />
+                <span>Next-Gen Healthcare</span>
+              </div>
               <h1>
-                <span>Your Health.</span>
-                <span>Our Priority.</span>
+                Your Health.
+                <span className="gradient-text"> Elevated.</span>
               </h1>
-
-              <p className="login-description">
-                Connect with doctors, manage appointments,
-                and take control of your healthcare journey
-                with CareLink.
+              <p className="hero-description">
+                Experience seamless healthcare with real-time consultations,
+                smart health records, and effortless doctor appointments.
               </p>
+            </div>
 
-              <div className="login-features">
-
-                <div className="login-feature">
-                  <div className="login-feature-icon">
-                    ✓
-                  </div>
-
-                  <div className="login-feature-text">
-                    <strong>
-                      Easy Appointment Booking
-                    </strong>
-
-                    <span>
-                      Find doctors and book appointments easily.
-                    </span>
-                  </div>
+            <div className="showcase-features">
+              <div className="showcase-feature-item">
+                <div className="feature-icon-pod cyan">
+                  <Calendar size={18} />
                 </div>
-
-                <div className="login-feature">
-                  <div className="login-feature-icon">
-                    ✓
-                  </div>
-
-                  <div className="login-feature-text">
-                    <strong>
-                      Secure Health Records
-                    </strong>
-
-                    <span>
-                      Keep your healthcare information organized.
-                    </span>
-                  </div>
+                <div>
+                  <strong>Instant Smart Booking</strong>
+                  <span>Schedule in-person or video visits in seconds.</span>
                 </div>
-
-                <div className="login-feature">
-                  <div className="login-feature-icon">
-                    ✓
-                  </div>
-
-                  <div className="login-feature-text">
-                    <strong>
-                      Stay Connected
-                    </strong>
-
-                    <span>
-                      Stay connected with your healthcare team.
-                    </span>
-                  </div>
-                </div>
-
               </div>
 
+              <div className="showcase-feature-item">
+                <div className="feature-icon-pod emerald">
+                  <FileText size={18} />
+                </div>
+                <div>
+                  <strong>Encrypted Health Vault</strong>
+                  <span>Your medical history and prescriptions, securely synced.</span>
+                </div>
+              </div>
+
+              <div className="showcase-feature-item">
+                <div className="feature-icon-pod indigo">
+                  <CheckCircle2 size={18} />
+                </div>
+                <div>
+                  <strong>Direct Doctor Connect</strong>
+                  <span>Stay in touch with verified specialists anytime.</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="login-copyright">
-            © 2026 CareLink Healthcare Management System
+          <div className="showcase-bottom">
+            <div className="security-badge">
+              <ShieldCheck size={16} />
+              <span>HIPAA Compliant & End-to-End Encrypted</span>
+            </div>
+            <div className="showcase-copyright">
+              © 2026 CareLink Technologies. All rights reserved.
+            </div>
           </div>
-
         </section>
 
-
-        {/* =================================================
-            RIGHT SIDE
-        ================================================= */}
-
-        <section className="login-right">
-
-          <div className="login-welcome">
-            Welcome Back
+        {/* RIGHT SIDE: GLASS FORM */}
+        <section className="login-form-panel">
+          <div className="form-header">
+            <span className="welcome-label">WELCOME BACK</span>
+            <h2>Sign in to CareLink</h2>
+            <p>Access your personal healthcare portal</p>
           </div>
 
-          <h2>
-            Sign in to CareLink
-          </h2>
-
-          <p className="login-subtitle">
-            Sign in to continue to your healthcare portal.
-          </p>
-
-
-          {/* ERROR */}
-
+          {/* ERROR NOTIFICATION */}
           {error && (
-            <div className="login-error">
-              {typeof error === "string"
-                ? error
-                : "Unable to sign in. Please check your credentials."}
+            <div className="login-error-banner">
+              <AlertCircle size={17} />
+              <span>
+                {typeof error === "string"
+                  ? error
+                  : "Unable to sign in. Please verify your credentials."}
+              </span>
             </div>
           )}
 
-
           {/* FORM */}
-
-          <form
-            className="login-form"
-            onSubmit={handleSubmit}
-          >
-
+          <form className="glass-login-form" onSubmit={handleSubmit}>
             {/* EMAIL */}
-
-            <div className="login-field">
-
-              <label htmlFor="email">
-                Email Address
-              </label>
-
-              <div className="login-input-wrapper">
-
-                <span className="login-input-icon">
-                  @
-                </span>
-
+            <div className="form-group">
+              <label htmlFor="email">Email Address</label>
+              <div className="glass-input-wrapper">
+                <Mail size={18} className="input-leading-icon" />
                 <input
                   id="email"
                   type="email"
-                  className="login-input"
-                  placeholder="Enter your email"
+                  className="glass-input"
+                  placeholder="name@example.com"
                   value={email}
-                  onChange={(e) =>
-                    setEmail(e.target.value)
-                  }
+                  onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
                   required
                 />
-
               </div>
-
             </div>
 
-
             {/* PASSWORD */}
-
-            <div className="login-field">
-
-              <div className="login-password-row">
-
-                <label htmlFor="password">
-                  Password
-                </label>
-
+            <div className="form-group">
+              <div className="label-row">
+                <label htmlFor="password">Password</label>
                 <button
                   type="button"
-                  className="forgot-password"
+                  className="forgot-link"
                   onClick={() =>
                     alert(
-                      "Please contact your administrator to reset your password."
+                      "Please reach out to your clinic administrator to reset your credentials."
                     )
                   }
                 >
-                  Forgot Password?
+                  Forgot password?
                 </button>
-
               </div>
-
-              <div className="login-input-wrapper">
-
-                <span className="login-input-icon">
-                  •
-                </span>
-
+              <div className="glass-input-wrapper">
+                <Lock size={18} className="input-leading-icon" />
                 <input
                   id="password"
-                  type="password"
-                  className="login-input"
+                  type={showPassword ? "text" : "password"}
+                  className="glass-input"
                   placeholder="Enter your password"
                   value={password}
-                  onChange={(e) =>
-                    setPassword(e.target.value)
-                  }
+                  onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                   required
                 />
-
+                <button
+                  type="button"
+                  className="toggle-password-btn"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
-
             </div>
-
 
             {/* REMEMBER ME */}
-
-            <div className="login-remember">
-
-              <input
-                id="rememberMe"
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) =>
-                  setRememberMe(e.target.checked)
-                }
-              />
-
-              <label htmlFor="rememberMe">
-                Remember me
+            <div className="form-extras">
+              <label className="checkbox-container">
+                <input
+                  id="rememberMe"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
+                <span className="custom-checkbox" />
+                <span className="checkbox-text">Keep me signed in</span>
               </label>
-
             </div>
 
-
-            {/* SIGN IN */}
-
+            {/* SUBMIT BUTTON */}
             <button
               type="submit"
-              className="login-button"
+              className="submit-login-btn"
               disabled={isLoading}
             >
-              {isLoading
-                ? "Signing in..."
-                : "Sign In →"}
+              {isLoading ? (
+                <>
+                  <div className="btn-spinner" />
+                  <span>Verifying Credentials...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In to Dashboard</span>
+                  <ArrowRight size={18} />
+                </>
+              )}
             </button>
-
           </form>
 
-
-          {/* REGISTER */}
-
-          <div className="login-register">
-            Don't have an account?{" "}
-            <Link to="/register">
+          {/* REGISTER PROMPT */}
+          <div className="form-footer">
+            <span>New to CareLink?</span>
+            <Link to="/register" className="register-link">
               Create an account
             </Link>
           </div>
-
-
-          {/* SECURITY */}
-
-          <div className="login-security">
-
-            <div className="login-security-icon">
-              🔒
-            </div>
-
-            <div>
-              <strong>
-                Secure & Private
-              </strong>{" "}
-              Your healthcare information is protected.
-            </div>
-
-          </div>
-
         </section>
-
       </div>
     </div>
   );

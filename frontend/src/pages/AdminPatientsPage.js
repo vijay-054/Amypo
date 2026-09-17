@@ -1,23 +1,41 @@
 import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
-import "../App.css";
+import { useSelector, useDispatch } from "react-redux";
+import {
+  LayoutDashboard,
+  Stethoscope,
+  Users,
+  Calendar,
+  BarChart3,
+  Settings,
+  LogOut,
+  HeartPulse,
+  Bell,
+  Search,
+  X,
+  CalendarCheck,
+  UserCheck,
+  UserX,
+} from "lucide-react";
+
+import { logout } from "../store/slices/authSlice";
+import "./Admin.css";
 
 const initialPatients = [
   {
     id: 1,
     name: "Vijay Raj",
     email: "vijay@example.com",
-    phone: "+91 XXXXX XXXXX",
+    phone: "+91 98765 43210",
     status: "Active",
-    appointments: 0,
+    appointments: 2,
     joined: "Today",
   },
   {
     id: 2,
     name: "Arun Kumar",
     email: "arun@example.com",
-    phone: "+91 98765 43210",
+    phone: "+91 98765 43211",
     status: "Active",
     appointments: 3,
     joined: "2 days ago",
@@ -44,10 +62,9 @@ const initialPatients = [
 
 function AdminPatientsPage() {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const { user } = useSelector(
-    (state) => state.auth || {}
-  );
+  const { user } = useSelector((state) => state.auth || {});
 
   const [patients, setPatients] = useState(initialPatients);
   const [search, setSearch] = useState("");
@@ -57,49 +74,45 @@ function AdminPatientsPage() {
   const adminName =
     user?.fullName ||
     user?.name ||
-    "Admin";
+    user?.email?.split("@")[0] ||
+    "Administrator";
+
+  const totalAppointments = useMemo(() => {
+    return patients.reduce(
+      (total, patient) => total + (patient.appointments || 0),
+      0
+    );
+  }, [patients]);
+
+  const activePatients = useMemo(() => {
+    return patients.filter((patient) => patient.status === "Active").length;
+  }, [patients]);
+
+  const inactivePatients = useMemo(() => {
+    return patients.filter((patient) => patient.status === "Inactive").length;
+  }, [patients]);
 
   const filteredPatients = useMemo(() => {
     return patients.filter((patient) => {
-      const searchText = search.toLowerCase();
-
       const matchesSearch =
-        patient.name.toLowerCase().includes(searchText) ||
-        patient.email.toLowerCase().includes(searchText) ||
-        patient.phone.toLowerCase().includes(searchText);
+        patient.name.toLowerCase().includes(search.toLowerCase()) ||
+        patient.email.toLowerCase().includes(search.toLowerCase()) ||
+        patient.phone.toLowerCase().includes(search.toLowerCase());
 
       const matchesStatus =
-        statusFilter === "All" ||
-        patient.status === statusFilter;
+        statusFilter === "All" ? true : patient.status === statusFilter;
 
       return matchesSearch && matchesStatus;
     });
   }, [patients, search, statusFilter]);
 
-  const activePatients = patients.filter(
-    (patient) => patient.status === "Active"
-  ).length;
-
-  const inactivePatients = patients.filter(
-    (patient) => patient.status === "Inactive"
-  ).length;
-
-  const totalAppointments = patients.reduce(
-    (total, patient) =>
-      total + patient.appointments,
-    0
-  );
-
   const togglePatientStatus = (id) => {
-    setPatients((currentPatients) =>
-      currentPatients.map((patient) =>
+    setPatients((prev) =>
+      prev.map((patient) =>
         patient.id === id
           ? {
               ...patient,
-              status:
-                patient.status === "Active"
-                  ? "Inactive"
-                  : "Active",
+              status: patient.status === "Active" ? "Inactive" : "Active",
             }
           : patient
       )
@@ -116,6 +129,10 @@ function AdminPatientsPage() {
   };
 
   const handleLogout = () => {
+    const confirmLogout = window.confirm("Are you sure you want to log out?");
+    if (!confirmLogout) return;
+
+    dispatch(logout());
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     localStorage.removeItem("authToken");
@@ -124,548 +141,351 @@ function AdminPatientsPage() {
   };
 
   return (
-    <div className="admin-page">
+    <div className="admin-page-container">
+      {/* Ambient Floating Orbs */}
+      <div className="ambient-background">
+        <div className="ambient-orb ambient-orb-1" />
+        <div className="ambient-orb ambient-orb-2" />
+        <div className="ambient-orb ambient-orb-3" />
+      </div>
 
-      {/* HEADER */}
-
-      <header className="admin-header">
-
+      {/* ================= SIDEBAR ================= */}
+      <aside className="admin-sidebar">
         <div className="admin-brand">
-          <div className="admin-logo">+</div>
-
+          <div className="admin-logo">
+            <HeartPulse size={22} />
+          </div>
           <div>
             <h2>CareLink</h2>
-            <span>Patient Portal</span>
+            <span>Admin Console</span>
           </div>
         </div>
 
-        <div className="admin-header-right">
-
-          <div className="admin-user">
-            <div className="admin-avatar">
-              {getInitials(adminName)}
-            </div>
-
-            <div>
-              <strong>{adminName}</strong>
-              <span>Clinic Admin</span>
-            </div>
-          </div>
-
-          <button
-            className="admin-logout"
-            onClick={handleLogout}
-          >
-            ↪ Logout
-          </button>
-
-        </div>
-
-      </header>
-
-
-      {/* MAIN LAYOUT */}
-
-      <div className="admin-layout">
-
-        {/* SIDEBAR */}
-
-        <aside className="admin-sidebar">
-
+        <nav className="admin-navigation">
           <button
             className="admin-nav-item"
-            onClick={() =>
-              navigate("/admin-dashboard")
-            }
+            onClick={() => navigate("/admin-dashboard")}
           >
-            <span>⌂</span>
-            Dashboard
+            <LayoutDashboard size={18} />
+            <span>Dashboard</span>
           </button>
 
           <button
             className="admin-nav-item"
-            onClick={() =>
-              navigate("/admin/doctors")
-            }
+            onClick={() => navigate("/admin/doctors")}
           >
-            <span>♙</span>
-            Doctors
+            <Stethoscope size={18} />
+            <span>Doctors</span>
           </button>
 
           <button
             className="admin-nav-item active"
+            onClick={() => navigate("/admin/patients")}
           >
-            <span>♙</span>
-            Patients
+            <Users size={18} />
+            <span>Patients</span>
           </button>
 
           <button
             className="admin-nav-item"
-            onClick={() =>
-              navigate("/admin-dashboard")
-            }
+            onClick={() => alert("Clinic appointments view.")}
           >
-            <span>▣</span>
-            Appointments
+            <Calendar size={18} />
+            <span>Appointments</span>
           </button>
 
           <button
             className="admin-nav-item"
-            onClick={() =>
-              navigate("/admin-dashboard")
-            }
+            onClick={() => alert("Clinic performance reports.")}
           >
-            <span>⚙</span>
-            Settings
+            <BarChart3 size={18} />
+            <span>Reports</span>
           </button>
 
-        </aside>
+          <button
+            className="admin-nav-item"
+            onClick={() => alert("Settings & Permissions.")}
+          >
+            <Settings size={18} />
+            <span>Settings</span>
+          </button>
+        </nav>
 
+        <button className="admin-logout" onClick={handleLogout}>
+          <LogOut size={16} />
+          <span>Sign Out</span>
+        </button>
+      </aside>
 
-        {/* CONTENT */}
+      {/* ================= MAIN CONTENT ================= */}
+      <main className="admin-main">
+        {/* Top Header */}
+        <header className="admin-header">
+          <span className="admin-header-title">PATIENT PORTAL MANAGEMENT</span>
 
-        <main className="admin-content">
-
-          {/* PAGE HEADING */}
-
-          <div className="admin-page-heading">
-
-            <div>
-              <span className="admin-tag">
-                CARELINK ADMIN
-              </span>
-
-              <h1>Patients</h1>
-
-              <p>
-                Manage registered patients and
-                their healthcare activity.
-              </p>
+          <div className="admin-header-right">
+            <div className="notification-wrapper">
+              <button
+                className="notification-button"
+                aria-label="Notifications"
+                onClick={() => alert("Patient database synchronized.")}
+              >
+                <Bell size={18} />
+              </button>
             </div>
 
-            <button
-              className="admin-back-btn"
-              onClick={() =>
-                navigate("/admin-dashboard")
-              }
-            >
-              ← Dashboard
-            </button>
+            <div className="admin-user">
+              <div className="admin-avatar">
+                {getInitials(adminName)}
+              </div>
+              <div>
+                <strong>{adminName}</strong>
+                <span>Clinic Administrator</span>
+              </div>
+            </div>
+          </div>
+        </header>
 
+        {/* Content */}
+        <div className="admin-content">
+          {/* Heading */}
+          <div className="table-toolbar" style={{ marginBottom: "24px" }}>
+            <div>
+              <h1 style={{ fontSize: "28px", fontWeight: 800, color: "var(--slate-900)", letterSpacing: "-0.5px" }}>
+                Patient Directory
+              </h1>
+              <p style={{ fontSize: "14px", color: "var(--slate-500)", marginTop: "4px" }}>
+                Search, verify and manage patient user accounts and appointment logs.
+              </p>
+            </div>
           </div>
 
-
-          {/* STAT CARDS */}
-
-          <div className="admin-stat-grid">
-
+          {/* KPI Stats */}
+          <section className="admin-stats-grid">
             <div className="admin-stat-card">
-
-              <div className="admin-stat-icon blue">
-                ♙
+              <div className="admin-stat-icon" style={{ background: "rgba(14, 165, 233, 0.15)", color: "var(--primary-600)" }}>
+                <Users size={24} />
               </div>
-
               <div>
                 <span>Total Patients</span>
                 <strong>{patients.length}</strong>
-                <small>Registered patients</small>
+                <small>Registered Accounts</small>
               </div>
-
             </div>
 
-
             <div className="admin-stat-card">
-
-              <div className="admin-stat-icon green">
-                ✓
+              <div className="admin-stat-icon" style={{ background: "rgba(16, 185, 129, 0.15)", color: "var(--emerald)" }}>
+                <UserCheck size={24} />
               </div>
-
               <div>
-                <span>Active Patients</span>
+                <span>Active Accounts</span>
                 <strong>{activePatients}</strong>
-                <small>Currently active</small>
+                <small>Eligible for consultations</small>
               </div>
-
             </div>
 
-
             <div className="admin-stat-card">
-
-              <div className="admin-stat-icon orange">
-                !
+              <div className="admin-stat-icon" style={{ background: "rgba(244, 63, 94, 0.15)", color: "var(--rose)" }}>
+                <UserX size={24} />
               </div>
-
               <div>
-                <span>Inactive Patients</span>
+                <span>Inactive Accounts</span>
                 <strong>{inactivePatients}</strong>
-                <small>Inactive accounts</small>
+                <small>Suspended access</small>
               </div>
-
             </div>
-
 
             <div className="admin-stat-card">
-
-              <div className="admin-stat-icon purple">
-                ▣
+              <div className="admin-stat-icon" style={{ background: "rgba(99, 102, 241, 0.15)", color: "var(--indigo)" }}>
+                <CalendarCheck size={24} />
               </div>
-
               <div>
-                <span>Appointments</span>
+                <span>Total Bookings</span>
                 <strong>{totalAppointments}</strong>
-                <small>Total appointments</small>
+                <small>All-time appointments</small>
               </div>
-
             </div>
+          </section>
 
-          </div>
-
-
-          {/* PATIENT TABLE CARD */}
-
-          <div className="patients-card">
-
-            <div className="patients-card-header">
-
-              <div>
-                <h2>Patient Management</h2>
-
-                <p>
-                  Search and manage patient accounts.
-                </p>
-              </div>
-
-            </div>
-
-
-            {/* FILTERS */}
-
-            <div className="patient-filters">
-
-              <div className="patient-search">
-                <span>⌕</span>
-
+          {/* Table Card */}
+          <section className="glass-table-card">
+            {/* Filter Toolbar */}
+            <div className="table-toolbar">
+              <div className="table-search-box">
+                <Search size={17} />
                 <input
                   type="text"
-                  placeholder="Search patients..."
+                  placeholder="Search patients by name, email, or phone..."
                   value={search}
-                  onChange={(event) =>
-                    setSearch(event.target.value)
-                  }
+                  onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
 
-
               <select
+                className="table-filter-select"
                 value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value)
-                }
+                onChange={(e) => setStatusFilter(e.target.value)}
               >
-                <option value="All">
-                  All Status
-                </option>
-
-                <option value="Active">
-                  Active
-                </option>
-
-                <option value="Inactive">
-                  Inactive
-                </option>
+                <option value="All">All Statuses</option>
+                <option value="Active">Active Only</option>
+                <option value="Inactive">Inactive Only</option>
               </select>
-
             </div>
 
-
-            {/* TABLE */}
-
-            <div className="patients-table-wrapper">
-
-              <table className="patients-table">
-
+            {/* Table */}
+            <div className="table-wrapper">
+              <table className="glass-table">
                 <thead>
-
                   <tr>
-                    <th>Patient</th>
-                    <th>Email</th>
-                    <th>Phone</th>
+                    <th>Patient Name</th>
+                    <th>Email Address</th>
+                    <th>Phone Number</th>
                     <th>Appointments</th>
                     <th>Status</th>
-                    <th>Joined</th>
-                    <th>Action</th>
+                    <th>Member Since</th>
+                    <th>Actions</th>
                   </tr>
-
                 </thead>
-
                 <tbody>
-
                   {filteredPatients.length > 0 ? (
-
-                    filteredPatients.map(
-                      (patient) => (
-
-                        <tr key={patient.id}>
-
-                          <td>
-
-                            <div className="patient-name">
-
-                              <div className="patient-avatar">
-                                {getInitials(
-                                  patient.name
-                                )}
-                              </div>
-
-                              <strong>
-                                {patient.name}
-                              </strong>
-
+                    filteredPatients.map((patient) => (
+                      <tr key={patient.id}>
+                        <td>
+                          <div className="table-user-cell">
+                            <div className="table-user-avatar">
+                              {getInitials(patient.name)}
                             </div>
-
-                          </td>
-
-
-                          <td>
-                            {patient.email}
-                          </td>
-
-
-                          <td>
-                            {patient.phone}
-                          </td>
-
-
-                          <td>
-                            <span className="appointment-count">
-                              {patient.appointments}
-                            </span>
-                          </td>
-
-
-                          <td>
-
-                            <span
-                              className={`patient-status ${
-                                patient.status ===
-                                "Active"
-                                  ? "status-active"
-                                  : "status-inactive"
-                              }`}
+                            <strong style={{ color: "var(--slate-900)" }}>
+                              {patient.name}
+                            </strong>
+                          </div>
+                        </td>
+                        <td>{patient.email}</td>
+                        <td>{patient.phone}</td>
+                        <td>
+                          <span className="glass-pill">
+                            {patient.appointments} visits
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            className={
+                              patient.status === "Active"
+                                ? "badge-active"
+                                : "badge-inactive"
+                            }
+                          >
+                            ● {patient.status}
+                          </span>
+                        </td>
+                        <td>{patient.joined}</td>
+                        <td>
+                          <div className="action-btn-group">
+                            <button
+                              className="view-btn"
+                              onClick={() => setSelectedPatient(patient)}
                             >
-                              ● {patient.status}
-                            </span>
-
-                          </td>
-
-
-                          <td>
-                            {patient.joined}
-                          </td>
-
-
-                          <td>
-
-                            <div className="patient-actions">
-
-                              <button
-                                className="view-patient-btn"
-                                onClick={() =>
-                                  setSelectedPatient(
-                                    patient
-                                  )
-                                }
-                              >
-                                View
-                              </button>
-
-                              <button
-                                className="status-patient-btn"
-                                onClick={() =>
-                                  togglePatientStatus(
-                                    patient.id
-                                  )
-                                }
-                              >
-                                {patient.status ===
-                                "Active"
-                                  ? "Disable"
-                                  : "Activate"}
-                              </button>
-
-                            </div>
-
-                          </td>
-
-                        </tr>
-
-                      )
-                    )
-
+                              Profile
+                            </button>
+                            <button
+                              className="status-btn"
+                              onClick={() => togglePatientStatus(patient.id)}
+                            >
+                              {patient.status === "Active"
+                                ? "Disable"
+                                : "Activate"}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
                   ) : (
-
                     <tr>
-
                       <td
                         colSpan="7"
-                        className="patients-empty"
+                        style={{
+                          textAlign: "center",
+                          padding: "40px",
+                          color: "var(--slate-500)",
+                        }}
                       >
-
-                        <div>
-                          🔍
-                        </div>
-
-                        <strong>
-                          No patients found
-                        </strong>
-
-                        <p>
-                          Try changing your search
-                          or filter.
-                        </p>
-
+                        No patients match your search criteria.
                       </td>
-
                     </tr>
-
                   )}
-
                 </tbody>
-
               </table>
-
             </div>
+          </section>
+        </div>
+      </main>
 
-          </div>
-
-        </main>
-
-      </div>
-
-
-      {/* PATIENT DETAILS MODAL */}
-
+      {/* Patient Detail Modal */}
       {selectedPatient && (
-
-        <div
-          className="admin-modal-overlay"
-          onClick={() =>
-            setSelectedPatient(null)
-          }
-        >
-
-          <div
-            className="admin-modal"
-            onClick={(event) =>
-              event.stopPropagation()
-            }
-          >
-
-            <button
-              className="admin-modal-close"
-              onClick={() =>
-                setSelectedPatient(null)
-              }
-            >
-              ×
-            </button>
-
-
-            <div className="modal-patient-header">
-
-              <div className="modal-patient-avatar">
-                {getInitials(
-                  selectedPatient.name
-                )}
-              </div>
-
+        <div className="modal-overlay" onClick={() => setSelectedPatient(null)}>
+          <div className="booking-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
               <div>
-
-                <span className="admin-tag">
-                  PATIENT
-                </span>
-
-                <h2>
-                  {selectedPatient.name}
-                </h2>
-
-                <p>
-                  {selectedPatient.email}
-                </p>
-
+                <h2>{selectedPatient.name}</h2>
+                <p>Registered Patient Record</p>
               </div>
-
+              <button
+                className="modal-close"
+                onClick={() => setSelectedPatient(null)}
+              >
+                <X size={20} />
+              </button>
             </div>
-
 
             <div className="patient-detail-grid">
-
               <div>
-                <span>Phone</span>
-                <strong>
-                  {selectedPatient.phone}
-                </strong>
+                <span>Contact Email</span>
+                <strong>{selectedPatient.email}</strong>
               </div>
-
               <div>
-                <span>Status</span>
-                <strong>
-                  {selectedPatient.status}
-                </strong>
+                <span>Phone Number</span>
+                <strong>{selectedPatient.phone}</strong>
               </div>
-
               <div>
-                <span>Appointments</span>
-                <strong>
-                  {selectedPatient.appointments}
-                </strong>
+                <span>Account Status</span>
+                <strong>{selectedPatient.status}</strong>
               </div>
-
               <div>
-                <span>Joined</span>
-                <strong>
-                  {selectedPatient.joined}
-                </strong>
+                <span>Completed Visits</span>
+                <strong>{selectedPatient.appointments} sessions</strong>
               </div>
-
+              <div>
+                <span>Registered On</span>
+                <strong>{selectedPatient.joined}</strong>
+              </div>
+              <div>
+                <span>Security State</span>
+                <strong style={{ color: "var(--emerald)" }}>Verified</strong>
+              </div>
             </div>
 
-
             <div className="modal-actions">
-
               <button
                 className="modal-secondary-btn"
-                onClick={() =>
-                  setSelectedPatient(null)
-                }
+                onClick={() => setSelectedPatient(null)}
               >
-                Close
+                Close File
               </button>
-
               <button
                 className="modal-primary-btn"
                 onClick={() => {
-                  togglePatientStatus(
-                    selectedPatient.id
-                  );
-
+                  togglePatientStatus(selectedPatient.id);
                   setSelectedPatient(null);
                 }}
               >
-                {selectedPatient.status ===
-                "Active"
-                  ? "Disable Patient"
-                  : "Activate Patient"}
+                {selectedPatient.status === "Active"
+                  ? "Disable Patient Account"
+                  : "Reactivate Account"}
               </button>
-
             </div>
-
           </div>
-
         </div>
-
       )}
-
     </div>
   );
 }

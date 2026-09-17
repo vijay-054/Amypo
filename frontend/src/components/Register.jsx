@@ -1,5 +1,20 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  User,
+  Mail,
+  Lock,
+  Stethoscope,
+  HeartPulse,
+  Eye,
+  EyeOff,
+  Sparkles,
+  ShieldCheck,
+  CheckCircle2,
+  AlertCircle,
+  ArrowRight,
+  UserCheck,
+} from "lucide-react";
 import "./Register.css";
 
 const Register = () => {
@@ -12,6 +27,7 @@ const Register = () => {
     role: "PATIENT",
   });
 
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -26,6 +42,13 @@ const Register = () => {
 
     setError("");
     setSuccess("");
+  };
+
+  const handleRoleSelect = (role) => {
+    setFormData((prev) => ({
+      ...prev,
+      role,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -45,7 +68,7 @@ const Register = () => {
     }
 
     if (!formData.password) {
-      setError("Please create a password.");
+      setError("Please create a secure password.");
       return;
     }
 
@@ -57,12 +80,6 @@ const Register = () => {
     setLoading(true);
 
     try {
-      /*
-       * Register API
-       *
-       * Change this URL only if your backend uses a different
-       * registration endpoint.
-       */
       const response = await fetch(
         "http://localhost:8080/api/auth/register",
         {
@@ -90,11 +107,11 @@ const Register = () => {
         );
       }
 
-      setSuccess("Account created successfully!");
+      setSuccess("Account registered successfully! Redirecting to login...");
 
       setTimeout(() => {
         navigate("/login");
-      }, 1200);
+      }, 1500);
     } catch (err) {
       setError(
         err.message ||
@@ -106,307 +123,235 @@ const Register = () => {
   };
 
   return (
-    <div className="register-page">
+    <div className="glass-register-page">
+      {/* Floating Ambient Light Orbs */}
+      <div className="ambient-background">
+        <div className="ambient-orb ambient-orb-1" />
+        <div className="ambient-orb ambient-orb-2" />
+        <div className="ambient-orb ambient-orb-3" />
+      </div>
 
-      {/* LEFT SIDE */}
-      <section className="register-left">
-
-        <div className="register-brand">
-          <div className="register-logo">
-            <span>+</span>
-          </div>
-
-          <div>
-            <h1>CareLink</h1>
-            <p>HEALTHCARE MANAGEMENT</p>
-          </div>
-        </div>
-
-        <div className="register-left-content">
-          <span className="register-eyebrow">
-            CARELINK HEALTHCARE
-          </span>
-
-          <h2>
-            Your Health.
-            <br />
-            Our Priority.
-          </h2>
-
-          <p className="register-description">
-            Create your CareLink account and take control of
-            your healthcare journey.
-          </p>
-
-          <div className="register-features">
-
-            <div className="register-feature">
-              <div className="feature-icon">✓</div>
+      <div className="register-card-container">
+        {/* LEFT SIDE: SHOWCASE */}
+        <section className="register-showcase-panel">
+          <div className="showcase-top">
+            <div className="register-brand">
+              <div className="brand-icon-pod">
+                <HeartPulse size={24} />
+              </div>
               <div>
-                <strong>Easy Appointment Booking</strong>
-                <span>
-                  Find doctors and book appointments easily.
-                </span>
+                <span className="brand-title">CareLink</span>
+                <span className="brand-badge">Healthcare 3.0</span>
               </div>
             </div>
 
-            <div className="register-feature">
-              <div className="feature-icon">✓</div>
-              <div>
-                <strong>Secure Health Records</strong>
-                <span>
-                  Keep your healthcare information organized.
-                </span>
+            <div className="showcase-hero">
+              <div className="hero-tag">
+                <Sparkles size={14} />
+                <span>Join the Care Network</span>
+              </div>
+              <h1>
+                Your Health Journey
+                <span className="gradient-text"> Starts Here.</span>
+              </h1>
+              <p className="hero-description">
+                Create your verified CareLink account to connect with top
+                medical specialists, securely manage your records, and book instant
+                consultations.
+              </p>
+            </div>
+
+            <div className="showcase-features">
+              <div className="showcase-feature-item">
+                <div className="feature-icon-pod cyan">
+                  <UserCheck size={18} />
+                </div>
+                <div>
+                  <strong>Unified Patient & Doctor Portals</strong>
+                  <span>Personalized interfaces tailored to your specific healthcare needs.</span>
+                </div>
+              </div>
+
+              <div className="showcase-feature-item">
+                <div className="feature-icon-pod emerald">
+                  <ShieldCheck size={18} />
+                </div>
+                <div>
+                  <strong>Private & Certified</strong>
+                  <span>Highest level of data protection and medical privacy compliance.</span>
+                </div>
+              </div>
+
+              <div className="showcase-feature-item">
+                <div className="feature-icon-pod indigo">
+                  <CheckCircle2 size={18} />
+                </div>
+                <div>
+                  <strong>Instant Appointment Confirmation</strong>
+                  <span>Direct slot booking with zero waiting or manual approval lag.</span>
+                </div>
               </div>
             </div>
+          </div>
 
-            <div className="register-feature">
-              <div className="feature-icon">✓</div>
-              <div>
-                <strong>Stay Connected</strong>
-                <span>
-                  Stay connected with your healthcare team.
-                </span>
-              </div>
+          <div className="showcase-bottom">
+            <div className="security-badge">
+              <ShieldCheck size={16} />
+              <span>Certified Healthcare Security Protocol</span>
             </div>
-
-          </div>
-        </div>
-
-        <div className="register-footer">
-          © 2026 CareLink Healthcare Management System
-        </div>
-
-      </section>
-
-
-      {/* RIGHT SIDE */}
-      <section className="register-right">
-
-        <div className="register-card">
-
-          <div className="register-card-logo">
-            <div className="small-logo">
-              <span>+</span>
+            <div className="showcase-copyright">
+              © 2026 CareLink Technologies. All rights reserved.
             </div>
+          </div>
+        </section>
 
-            <span>CareLink</span>
+        {/* RIGHT SIDE: GLASS FORM */}
+        <section className="register-form-panel">
+          <div className="form-header">
+            <span className="welcome-label">CREATE ACCOUNT</span>
+            <h2>Join CareLink Today</h2>
+            <p>Select your account type and fill in your details</p>
           </div>
 
-          <div className="register-header">
-
-            <span className="register-welcome">
-              JOIN CARELINK
-            </span>
-
-            <h2>Create your account</h2>
-
-            <p>
-              Register to manage your healthcare journey securely.
-            </p>
-
-          </div>
-
-
+          {/* ERROR & SUCCESS NOTIFICATIONS */}
           {error && (
-            <div className="register-message register-error">
-              {error}
+            <div className="register-alert-banner error">
+              <AlertCircle size={17} />
+              <span>{error}</span>
             </div>
           )}
 
           {success && (
-            <div className="register-message register-success">
-              {success}
+            <div className="register-alert-banner success">
+              <CheckCircle2 size={17} />
+              <span>{success}</span>
             </div>
           )}
 
+          {/* ROLE SELECTOR */}
+          <div className="role-selector-container">
+            <label className="role-label">Registering as:</label>
+            <div className="role-pill-group">
+              <button
+                type="button"
+                className={`role-pill-btn ${
+                  formData.role === "PATIENT" ? "active" : ""
+                }`}
+                onClick={() => handleRoleSelect("PATIENT")}
+              >
+                <User size={16} />
+                <span>Patient</span>
+              </button>
 
-          <form
-            className="register-form"
-            onSubmit={handleSubmit}
-          >
+              <button
+                type="button"
+                className={`role-pill-btn ${
+                  formData.role === "DOCTOR" ? "active" : ""
+                }`}
+                onClick={() => handleRoleSelect("DOCTOR")}
+              >
+                <Stethoscope size={16} />
+                <span>Doctor / Specialist</span>
+              </button>
+            </div>
+          </div>
 
+          {/* FORM */}
+          <form className="glass-register-form" onSubmit={handleSubmit}>
             {/* FULL NAME */}
-            <div className="register-field">
-
-              <label htmlFor="fullName">
-                Full Name
-                <span>*</span>
-              </label>
-
-              <div className="input-wrapper">
-
-                <span className="input-icon">
-                  👤
-                </span>
-
+            <div className="form-group">
+              <label htmlFor="fullName">Full Name</label>
+              <div className="glass-input-wrapper">
+                <User size={18} className="input-leading-icon" />
                 <input
                   id="fullName"
                   name="fullName"
                   type="text"
+                  className="glass-input"
+                  placeholder="Enter your full name"
                   value={formData.fullName}
                   onChange={handleChange}
-                  placeholder="Enter your full name"
                   autoComplete="name"
+                  required
                 />
-
               </div>
-
             </div>
 
-
             {/* EMAIL */}
-            <div className="register-field">
-
-              <label htmlFor="email">
-                Email Address
-                <span>*</span>
-              </label>
-
-              <div className="input-wrapper">
-
-                <span className="input-icon">
-                  ✉
-                </span>
-
+            <div className="form-group">
+              <label htmlFor="email">Email Address</label>
+              <div className="glass-input-wrapper">
+                <Mail size={18} className="input-leading-icon" />
                 <input
                   id="email"
                   name="email"
                   type="email"
+                  className="glass-input"
+                  placeholder="name@example.com"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="Enter your email"
                   autoComplete="email"
+                  required
                 />
-
               </div>
-
             </div>
 
-
             {/* PASSWORD */}
-            <div className="register-field">
-
-              <label htmlFor="password">
-                Password
-                <span>*</span>
-              </label>
-
-              <div className="input-wrapper">
-
-                <span className="input-icon">
-                  🔒
-                </span>
-
+            <div className="form-group">
+              <label htmlFor="password">Create Password</label>
+              <div className="glass-input-wrapper">
+                <Lock size={18} className="input-leading-icon" />
                 <input
                   id="password"
                   name="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
+                  className="glass-input"
+                  placeholder="Min. 6 characters"
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder="Create a password"
                   autoComplete="new-password"
+                  required
                 />
-
-              </div>
-
-              <small className="password-hint">
-                Use at least 6 characters.
-              </small>
-
-            </div>
-
-
-            {/* ROLE */}
-            <div className="register-field">
-
-              <label htmlFor="role">
-                Register As
-              </label>
-
-              <div className="input-wrapper">
-
-                <span className="input-icon">
-                  🩺
-                </span>
-
-                <select
-                  id="role"
-                  name="role"
-                  value={formData.role}
-                  onChange={handleChange}
+                <button
+                  type="button"
+                  className="toggle-password-btn"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
-                  <option value="PATIENT">
-                    Patient
-                  </option>
-
-                  <option value="DOCTOR">
-                    Doctor
-                  </option>
-                </select>
-
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
-
             </div>
 
-
-            {/* BUTTON */}
+            {/* SUBMIT BUTTON */}
             <button
               type="submit"
-              className="register-button"
+              className="submit-register-btn"
               disabled={loading}
             >
               {loading ? (
                 <>
-                  <span className="button-spinner"></span>
-                  Creating Account...
+                  <div className="btn-spinner" />
+                  <span>Creating Account...</span>
                 </>
               ) : (
                 <>
-                  Create Account
-                  <span>→</span>
+                  <span>Complete Registration</span>
+                  <ArrowRight size={18} />
                 </>
               )}
             </button>
-
           </form>
 
-
-          {/* LOGIN */}
-          <div className="register-login">
-
-            <span>
-              Already have an account?
-            </span>
-
-            <Link to="/login">
-              Sign in
+          {/* LOGIN PROMPT */}
+          <div className="form-footer">
+            <span>Already have an account?</span>
+            <Link to="/login" className="login-link">
+              Sign In
             </Link>
-
           </div>
-
-
-          {/* SECURITY */}
-          <div className="register-security">
-
-            <div className="security-icon">
-              🔒
-            </div>
-
-            <div>
-              <strong>Secure & Private</strong>
-
-              <span>
-                Your healthcare information is protected.
-              </span>
-            </div>
-
-          </div>
-
-        </div>
-
-      </section>
-
+        </section>
+      </div>
     </div>
   );
 };

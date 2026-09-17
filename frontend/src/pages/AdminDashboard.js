@@ -1,19 +1,37 @@
 import React from "react";
-import { useSelector } from "react-redux";
-import { Navigate } from "react-router-dom";
-import "../components/dashboard/Dashboard.css";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate, Navigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  Stethoscope,
+  Users,
+  Calendar,
+  BarChart3,
+  Settings,
+  LogOut,
+  HeartPulse,
+  MessageSquare,
+  ArrowRight,
+  ChevronRight,
+  Bell,
+  CalendarCheck,
+  UserPlus,
+} from "lucide-react";
+
+import { logout } from "../store/slices/authSlice";
+import "./Admin.css";
 
 const AdminDashboard = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth || {});
 
-  // Get user name safely
   const userName =
     user?.fullName ||
     user?.name ||
     user?.email?.split("@")[0] ||
-    "Admin";
+    "System Administrator";
 
-  // Get role safely
   let role =
     user?.role ||
     user?.userRole ||
@@ -21,443 +39,322 @@ const AdminDashboard = () => {
     user?.authority ||
     user?.authorities?.[0]?.authority ||
     user?.authorities?.[0] ||
-    "";
+    "Clinic Admin";
 
   if (typeof role === "object") {
-    role =
-      role?.name ||
-      role?.role ||
-      role?.authority ||
-      "";
+    role = role?.name || role?.role || role?.authority || "Clinic Admin";
   }
 
-  role = String(role).trim().toUpperCase();
+  const handleLogout = () => {
+    const confirmLogout = window.confirm("Are you sure you want to log out?");
+    if (!confirmLogout) return;
 
-  if (role.startsWith("ROLE_")) {
-    role = role.substring(5);
-  }
+    dispatch(logout());
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    localStorage.removeItem("authToken");
 
-  // If not logged in, go to login
+    navigate("/login");
+  };
+
   if (!user?.token) {
     return <Navigate to="/login" replace />;
   }
 
   return (
-    <div className="care-dashboard admin-dashboard">
+    <div className="admin-page-container">
+      {/* Ambient Floating Orbs */}
+      <div className="ambient-background">
+        <div className="ambient-orb ambient-orb-1" />
+        <div className="ambient-orb ambient-orb-2" />
+        <div className="ambient-orb ambient-orb-3" />
+      </div>
 
-      {/* SIDEBAR */}
-      <aside className="dashboard-sidebar">
-
-        <div className="dashboard-logo">
-          <div className="logo-heart">
-            +
+      {/* ================= SIDEBAR ================= */}
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <div className="admin-logo">
+            <HeartPulse size={22} />
           </div>
-
-          <span>CareLink</span>
+          <div>
+            <h2>CareLink</h2>
+            <span>Admin Console</span>
+          </div>
         </div>
 
-        <nav className="dashboard-nav">
-
-          <button className="dashboard-nav-item active">
-            <span>▣</span>
-            Dashboard
+        <nav className="admin-navigation">
+          <button
+            className="admin-nav-item active"
+            onClick={() => navigate("/admin-dashboard")}
+          >
+            <LayoutDashboard size={18} />
+            <span>Dashboard</span>
           </button>
 
-          <button className="dashboard-nav-item">
-            <span>👨‍⚕️</span>
-            Doctors
+          <button
+            className="admin-nav-item"
+            onClick={() => navigate("/admin/doctors")}
+          >
+            <Stethoscope size={18} />
+            <span>Doctors</span>
           </button>
 
-          <button className="dashboard-nav-item">
-            <span>👥</span>
-            Patients
+          <button
+            className="admin-nav-item"
+            onClick={() => navigate("/admin/patients")}
+          >
+            <Users size={18} />
+            <span>Patients</span>
           </button>
 
-          <button className="dashboard-nav-item">
-            <span>📅</span>
-            Appointments
+          <button
+            className="admin-nav-item"
+            onClick={() =>
+              alert("Clinic appointments can be monitored from here.")
+            }
+          >
+            <Calendar size={18} />
+            <span>Appointments</span>
           </button>
 
-          <button className="dashboard-nav-item">
-            <span>📊</span>
-            Reports
+          <button
+            className="admin-nav-item"
+            onClick={() => alert("Clinic performance analytics & audit reports.")}
+          >
+            <BarChart3 size={18} />
+            <span>Reports</span>
           </button>
 
-          <button className="dashboard-nav-item">
-            <span>⚙</span>
-            Settings
+          <button
+            className="admin-nav-item"
+            onClick={() => alert("System settings and permissions.")}
+          >
+            <Settings size={18} />
+            <span>Settings</span>
           </button>
-
         </nav>
 
-        <button
-          className="dashboard-logout"
-          onClick={() => {
-            localStorage.removeItem("user");
-            localStorage.removeItem("token");
-            localStorage.removeItem("authToken");
-
-            window.location.href = "/login";
-          }}
-        >
-          <span>↪</span>
-          Logout
+        <button className="admin-logout" onClick={handleLogout}>
+          <LogOut size={16} />
+          <span>Sign Out</span>
         </button>
-
       </aside>
 
-      {/* MAIN */}
-      <main className="dashboard-main">
+      {/* ================= MAIN CONTENT ================= */}
+      <main className="admin-main">
+        {/* Top Header */}
+        <header className="admin-header">
+          <span className="admin-header-title">ADMINISTRATION CONSOLE</span>
 
-        {/* TOP BAR */}
-        <header className="dashboard-topbar">
-
-          <div>
-            <span className="dashboard-page-label">
-              ADMIN PORTAL
-            </span>
-          </div>
-
-          <div className="topbar-user">
-
-            <button
-              className="notification-button"
-              aria-label="Notifications"
-            >
-              🔔
-              <span className="notification-dot" />
-            </button>
-
-            <div className="user-avatar">
-              {userName.charAt(0).toUpperCase()}
+          <div className="admin-header-right">
+            <div className="notification-wrapper">
+              <button
+                className="notification-button"
+                aria-label="Notifications"
+                onClick={() => alert("System status: All health services online.")}
+              >
+                <Bell size={18} />
+                <span className="notification-dot" />
+              </button>
             </div>
 
-            <div className="user-info">
-              <strong>{userName}</strong>
-              <span>
-                {role || "Clinic Admin"}
-              </span>
+            <div className="admin-user">
+              <div className="admin-avatar">
+                {userName.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <strong>{userName}</strong>
+                <span>{String(role).replace("ROLE_", "")}</span>
+              </div>
             </div>
-
           </div>
-
         </header>
 
-        {/* CONTENT */}
-        <div className="dashboard-content">
-
-          {/* HEADING */}
-          <section className="dashboard-heading">
-
-            <span className="modal-eyebrow">
-              ADMINISTRATION
-            </span>
-
-            <h1>
-              Welcome, {userName}! 👋
-            </h1>
-
-            <p>
-              Manage your CareLink healthcare system
-              from one place.
-            </p>
-
+        {/* Admin Content */}
+        <div className="admin-content">
+          {/* Welcome Heading */}
+          <section className="admin-heading">
+            <span>HEALTHCARE ECOSYSTEM</span>
+            <h1>Welcome, {userName}! 👋</h1>
+            <p>Monitor clinic operations, manage doctor registrations, and oversee patient accounts.</p>
           </section>
 
-          {/* HERO */}
-          <section className="patient-hero">
-
-            <div className="patient-hero-content">
-
-              <h2>
-                CareLink<br />
-                Administration
-              </h2>
-
+          {/* Hero Banner */}
+          <section className="admin-hero">
+            <div>
+              <h2>CareLink Administration Hub</h2>
               <p>
-                Manage doctors, patients, appointments
-                and healthcare operations efficiently.
+                Manage healthcare personnel, streamline clinical workflows,
+                and maintain data compliance across all departments.
               </p>
-
             </div>
-
             <div className="patient-hero-art">
-              <div className="leaf leaf-one">
-                🌿
-              </div>
-
-              <div className="patient-woman">
-                🧑‍⚕️
-              </div>
-
-              <div className="heart-shape">
-                ♥
-              </div>
+              <HeartPulse size={64} />
             </div>
-
-            <div className="hero-script">
-              Better Care<br />
-              Better Management
-            </div>
-
           </section>
 
-          {/* STATS */}
-          <section className="dashboard-stats">
-
-            <div className="dashboard-stat">
-
-              <div className="stat-icon mint">
-                👨‍⚕️
+          {/* KPI Stats */}
+          <section className="admin-stats-grid">
+            <div className="admin-stat-card">
+              <div className="admin-stat-icon" style={{ background: "rgba(14, 165, 233, 0.15)", color: "var(--primary-600)" }}>
+                <Stethoscope size={24} />
               </div>
-
               <div>
-                <span>Doctors</span>
+                <span>Total Doctors</span>
                 <strong>12</strong>
-                <small>Registered Doctors</small>
+                <small>Registered Specialists</small>
               </div>
-
             </div>
 
-            <div className="dashboard-stat">
-
-              <div className="stat-icon teal">
-                👥
+            <div className="admin-stat-card">
+              <div className="admin-stat-icon" style={{ background: "rgba(16, 185, 129, 0.15)", color: "var(--emerald)" }}>
+                <Users size={24} />
               </div>
-
               <div>
-                <span>Patients</span>
+                <span>Total Patients</span>
                 <strong>48</strong>
-                <small>Registered Patients</small>
+                <small>Active Accounts</small>
               </div>
-
             </div>
 
-            <div className="dashboard-stat">
-
-              <div className="stat-icon orange">
-                📅
+            <div className="admin-stat-card">
+              <div className="admin-stat-icon" style={{ background: "rgba(245, 158, 11, 0.15)", color: "var(--amber)" }}>
+                <CalendarCheck size={24} />
               </div>
-
               <div>
                 <span>Appointments</span>
                 <strong>24</strong>
-                <small>This Month</small>
+                <small>Scheduled This Month</small>
               </div>
-
             </div>
 
-            <div className="dashboard-stat">
-
-              <div className="stat-icon coral">
-                💬
+            <div className="admin-stat-card">
+              <div className="admin-stat-icon" style={{ background: "rgba(99, 102, 241, 0.15)", color: "var(--indigo)" }}>
+                <MessageSquare size={24} />
               </div>
-
               <div>
                 <span>Messages</span>
                 <strong>8</strong>
-                <small>Unread Messages</small>
+                <small>Unread Inquiries</small>
               </div>
-
             </div>
-
           </section>
 
-          {/* MANAGEMENT CARDS */}
-          <section className="two-column-grid">
-
-            <div className="dashboard-card">
-
-              <div className="card-heading">
-
-                <h3>
-                  Doctor Management
-                </h3>
-
-              </div>
-
-              <p>
-                Manage registered doctors and their
-                healthcare services.
-              </p>
-
+          {/* 2-Column Management Cards */}
+          <section className="admin-two-column">
+            <div className="admin-card">
+              <h3>Doctor Management</h3>
+              <p>Review registered doctors, verify credentials, and manage clinical privileges.</p>
               <button
-                className="green-button"
-                onClick={() =>
-                  (window.location.href =
-                    "/admin/doctors")
-                }
+                className="admin-action-btn"
+                onClick={() => navigate("/admin/doctors")}
               >
-                Manage Doctors
+                <span>Manage Doctors</span>
+                <ArrowRight size={15} />
               </button>
-
             </div>
 
-            <div className="dashboard-card">
-
-              <div className="card-heading">
-
-                <h3>
-                  Patient Management
-                </h3>
-
-              </div>
-
-              <p>
-                View and manage patients registered
-                with CareLink.
-              </p>
-
+            <div className="admin-card">
+              <h3>Patient Portal Control</h3>
+              <p>Search patient records, view appointment history, and toggle account activation.</p>
               <button
-                className="green-button"
-                onClick={() =>
-                  (window.location.href =
-                    "/admin/patients")
-                }
+                className="admin-action-btn"
+                onClick={() => navigate("/admin/patients")}
               >
-                Manage Patients
+                <span>Manage Patients</span>
+                <ArrowRight size={15} />
               </button>
-
             </div>
-
           </section>
 
-          {/* QUICK ACTIONS */}
-          <section className="dashboard-card">
+          {/* Quick Actions */}
+          <section className="admin-card" style={{ marginBottom: "28px" }}>
+            <h3 style={{ marginBottom: "18px" }}>Management Shortcuts</h3>
+            <div className="admin-quick-grid">
+              <button
+                className="admin-quick-btn"
+                onClick={() => navigate("/admin/doctors")}
+              >
+                <Stethoscope size={20} color="#0ea5e9" />
+                <div>
+                  <strong>Doctors</strong>
+                  <small>Manage staff</small>
+                </div>
+              </button>
 
-            <div className="card-heading">
+              <button
+                className="admin-quick-btn"
+                onClick={() => navigate("/admin/patients")}
+              >
+                <Users size={20} color="#10b981" />
+                <div>
+                  <strong>Patients</strong>
+                  <small>Accounts & files</small>
+                </div>
+              </button>
 
-              <h3>
-                Quick Actions
-              </h3>
+              <button
+                className="admin-quick-btn"
+                onClick={() => alert("Appointment calendar view.")}
+              >
+                <Calendar size={20} color="#f59e0b" />
+                <div>
+                  <strong>Bookings</strong>
+                  <small>View slots</small>
+                </div>
+              </button>
 
+              <button
+                className="admin-quick-btn"
+                onClick={() => alert("Audit and clinic activity reports.")}
+              >
+                <BarChart3 size={20} color="#6366f1" />
+                <div>
+                  <strong>Reports</strong>
+                  <small>System statistics</small>
+                </div>
+              </button>
             </div>
-
-            <div className="quick-action-grid">
-
-              <button
-                className="quick-action green-action"
-                onClick={() =>
-                  (window.location.href =
-                    "/admin/doctors")
-                }
-              >
-                <span>👨‍⚕️</span>
-                <small>
-                  Manage Doctors
-                </small>
-              </button>
-
-              <button
-                className="quick-action blue-action"
-                onClick={() =>
-                  (window.location.href =
-                    "/admin/patients")
-                }
-              >
-                <span>👥</span>
-                <small>
-                  Manage Patients
-                </small>
-              </button>
-
-              <button
-                className="quick-action orange-action"
-                onClick={() =>
-                  (window.location.href =
-                    "/admin/appointments")
-                }
-              >
-                <span>📅</span>
-                <small>
-                  Appointments
-                </small>
-              </button>
-
-              <button
-                className="quick-action sky-action"
-              >
-                <span>📊</span>
-                <small>
-                  View Reports
-                </small>
-              </button>
-
-            </div>
-
           </section>
 
-          {/* RECENT ACTIVITY */}
-          <section className="dashboard-card">
-
-            <div className="card-heading">
-
-              <h3>
-                Recent Activity
-              </h3>
-
+          {/* Recent Activity Log */}
+          <section className="admin-card">
+            <h3 style={{ marginBottom: "18px" }}>Recent Clinic Activity</h3>
+            <div className="activity-item">
+              <div className="activity-icon">
+                <UserPlus size={18} />
+              </div>
+              <div style={{ flex: 1 }}>
+                <strong>Dr. Ananya Sharma verified</strong>
+                <span>Cardiologist account approved for consultations</span>
+              </div>
+              <ChevronRight size={16} color="var(--slate-400)" />
             </div>
 
             <div className="activity-item">
-
               <div className="activity-icon">
-                👨‍⚕️
+                <Users size={18} />
               </div>
-
-              <div>
-                <strong>
-                  New doctor registered
-                </strong>
-
-                <span>
-                  Recently added to CareLink
-                </span>
+              <div style={{ flex: 1 }}>
+                <strong>New patient registered: Dharanish</strong>
+                <span>Account created and verified via email</span>
               </div>
-
+              <ChevronRight size={16} color="var(--slate-400)" />
             </div>
 
             <div className="activity-item">
-
               <div className="activity-icon">
-                👥
+                <CalendarCheck size={18} />
               </div>
-
-              <div>
-                <strong>
-                  New patient registered
-                </strong>
-
-                <span>
-                  Patient account created
-                </span>
+              <div style={{ flex: 1 }}>
+                <strong>In-person consultation confirmed</strong>
+                <span>Dr. Priya Nair with patient Priya Sharma</span>
               </div>
-
+              <ChevronRight size={16} color="var(--slate-400)" />
             </div>
-
-            <div className="activity-item">
-
-              <div className="activity-icon">
-                📅
-              </div>
-
-              <div>
-                <strong>
-                  Appointment scheduled
-                </strong>
-
-                <span>
-                  New appointment created
-                </span>
-              </div>
-
-            </div>
-
           </section>
-
         </div>
-
       </main>
-
     </div>
   );
 };
